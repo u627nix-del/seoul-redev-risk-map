@@ -1,0 +1,22 @@
+{
+  "name": "서울 재개발·재건축 지도",
+  "short_name": "재개발지도",
+  "description": "서울 정비구역의 단계·예상 시기·위험 신호, 아파트와 빌라의 재건축·재개발 가능성을 공개 자료로 보여 주는 지도",
+  "lang": "ko",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5f7",
+  "theme_color": "#1c5cab",
+  "categories": ["lifestyle", "navigation", "news"],
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "관심 목록", "url": "./?tab=fav", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "재개발·재건축 뉴스", "url": "./?tab=news", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

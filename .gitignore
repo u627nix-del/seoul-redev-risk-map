@@ -1,0 +1,15 @@
+# 키·비밀값은 절대 올리지 않는다 (GitHub Secrets·Variables로만)
+.env
+*.key
+secrets*
+# 파이썬·OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+# 배포 때 생성하는 파일(scripts/make_pages.py)
+site/z/
+site/c/
+site/sitemap.xml
+site/robots.txt

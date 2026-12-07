@@ -1,0 +1,80 @@
+# 1시간마다 재개발·재건축 기사를 받아 '단계 소식'(심의 통과·인가·착공·시공사 선정·제동 등)을 골라 지도·소식란에 올린다.
+# - 받은 기사는 news-data 가지(branch)에 news.js 하나만 둔다. main(코드)에는 커밋하지 않으므로 내 컴퓨터에서 main을 올릴 때 충돌이 없다.
+# - 새 기사가 있을 때만 news-data를 바꾸고 사이트를 다시 배포한다(없으면 아무것도 안 함).
+# - 키 없이 구글 뉴스 RSS로 받는다. 네이버 검색 API를 쓰려면 Settings → Secrets and variables → Actions 에
+#   NAVER_CLIENT_ID, NAVER_CLIENT_SECRET 을 넣는다(파일에는 절대 적지 않음).
+# - GitHub 예약 실행은 붐비는 시간엔 몇 분~수십 분 늦을 수 있다.
+# - 저장소가 비공개면(무료 계정은 비공개 저장소에 Pages를 못 씀) 기사만 쌓고 배포는 건너뛴다 → 실패 알림이 매시간 오지 않게.
+name: update-news
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # 매시 17분(정각은 GitHub가 붐벼 자주 밀림)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+      public: ${{ steps.vis.outputs.public }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 공개 저장소인지 확인 (비공개면 배포 건너뜀)
+        id: vis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          p=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private || echo true)
+          if [ "$p" = "false" ]; then echo "public=true" >> "$GITHUB_OUTPUT"; else echo "public=false" >> "$GITHUB_OUTPUT"; fi
+      - name: 지난번까지 쌓은 기사 가져오기 (news-data 가지, 없으면 main의 news.js)
+        run: |
+          if git ls-remote --exit-code --heads origin news-data >/dev/null; then
+            git fetch -q --depth=1 origin news-data
+            git show FETCH_HEAD:news.js > site/data/news.js
+          fi
+          cp site/data/news.js "$RUNNER_TEMP/old.js"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 기사 받기 · 단계 소식 고르기
+        working-directory: site
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: python scripts/fetch_news.py
+      - name: 바뀌었으면 news-data 가지에 저장
+        id: save
+        env:
+          GIT_AUTHOR_NAME: news-bot
+          GIT_AUTHOR_EMAIL: news-bot@users.noreply.github.com
+          GIT_COMMITTER_NAME: news-bot
+          GIT_COMMITTER_EMAIL: news-bot@users.noreply.github.com
+        run: |
+          if cmp -s site/data/news.js "$RUNNER_TEMP/old.js"; then
+            echo "새 기사 없음"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # 기록은 필요 없으니 news.js 하나짜리 커밋으로 덮어쓴다(가지가 커지지 않게)
+          blob=$(git hash-object -w site/data/news.js)
+          tree=$(printf "100644 blob %s\tnews.js\n" "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "기사 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')")
+          git push -qf origin "$commit:refs/heads/news-data"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: news
+    if: needs.news.outputs.changed == 'true' && needs.news.outputs.public == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

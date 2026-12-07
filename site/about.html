@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지도 소개 — 서울 재개발·재건축 지도</title>
+<meta name="description" content="우리 동네 빌라가 정비구역이 될 가능성, 진행 중인 재개발·재건축 구역의 남은 기간과 위험 신호를 공개 자료로 보여 주는 무료 지도 소개">
+<meta property="og:type" content="website">
+<meta property="og:title" content="서울 재개발·재건축 지도 — 이렇게 쓰세요">
+<meta property="og:description" content="정비구역 496곳의 단계·예상 시기·위험 신호, 아파트·빌라의 정비구역 지정 가능성">
+<meta property="og:image" content="https://u627nix-del.github.io/seoul-redev-risk-map/img/og.jpg">
+<meta name="theme-color" content="#1c5cab">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f5f7;--surface:#fff;--surface-2:#eceff3;--fg:#12171d;--fg-2:#47505b;--muted:#7a838e;--line:#d9dee5;--accent:#1c5cab;--accent-soft:#dbe8f8;--on-accent:#fff;--bad:#d03b3b;--ok:#0ca30c;--mid:#fab219;
+  --f-sans:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1115;--surface:#161a1f;--surface-2:#1d2228;--fg:#e9edf1;--fg-2:#b4bdc7;--muted:#848e99;--line:#2a3139;--accent:#6da7ec;--accent-soft:#1b2b40;--on-accent:#0e1115;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1115;--surface:#161a1f;--surface-2:#1d2228;--fg:#e9edf1;--fg-2:#b4bdc7;--muted:#848e99;--line:#2a3139;--accent:#6da7ec;--accent-soft:#1b2b40;--on-accent:#0e1115;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top b{font-size:15px}
+.top .go{margin-left:auto}
+.btn{display:inline-block;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:700;border-radius:999px;padding:9px 18px;font-size:14.5px;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+main{max-width:1040px;margin:0 auto;padding:0 16px 60px}
+.hero{padding:56px 0 28px;display:grid;grid-template-columns:1fr;gap:28px}
+.hero h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin:14px 0 22px;color:var(--fg-2);font-size:17px;max-width:640px;text-wrap:pretty}
+.shot{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.14);background:var(--surface-2)}
+section{padding:40px 0;border-top:1px solid var(--line)}
+section h2{margin:0 0 6px;font-size:clamp(22px,3.4vw,30px);letter-spacing:-.01em;text-wrap:balance}
+.kicker{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.lead{color:var(--fg-2);margin:4px 0 22px;max-width:680px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--fg-2);font-size:14.5px}
+.card .n{font-family:var(--f-mono);font-size:26px;font-weight:500;color:var(--accent);display:block;margin-bottom:4px}
+.steps{counter-reset:s;display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700}
+.steps b{display:block}
+.steps span{color:var(--fg-2);font-size:14.5px}
+.two{display:grid;grid-template-columns:1fr;gap:22px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .v{font-family:var(--f-mono);font-size:24px;font-weight:500}
+.stat .l{font-size:13px;color:var(--muted);line-height:1.5}
+ul.plain{margin:0;padding-left:20px;color:var(--fg-2)}
+ul.plain li{margin:4px 0}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--mid);border-radius:10px;padding:14px 16px;color:var(--fg-2);font-size:14.5px}
+.src{columns:2 280px;column-gap:24px;font-size:14px;color:var(--fg-2)}
+.src p{margin:0 0 8px;break-inside:avoid}
+footer{max-width:1040px;margin:0 auto;padding:24px 16px 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.cta{text-align:center;padding:44px 0 10px}
+.cta p{color:var(--fg-2);margin:0 0 16px}
+/* 스크롤하면 살짝 올라오며 나타남(움직임 줄이기 설정이면 바로 보임) */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.btn{transition:none}}
+@media (min-width:860px){.hero{grid-template-columns:1fr 1.15fr;align-items:center;padding-top:72px}.two{grid-template-columns:1fr 1fr}.two.rev .txt{order:2}}
+</style>
+</head>
+<body>
+<div class="top"><b>서울 재개발·재건축 지도</b><a class="btn go" href="./">지도 열기</a></div>
+<main>
+  <div class="hero">
+    <div class="rv">
+      <div class="kicker">무료 · 공개 자료 · 회원가입 없음</div>
+      <h1>우리 동네가 <em>정비구역이 될까</em>, 진행 중인 구역은 <em>언제 끝날까</em></h1>
+      <p>진행 중인 재개발·재건축 496곳의 단계·예상 준공·위험 신호, 아직 구역이 아닌 아파트·빌라의 정비구역 지정 가능성까지 한 지도에.</p>
+      <a class="btn" href="./">지도에서 우리 동네 찾기</a>
+    </div>
+    <img class="shot rv" src="img/about/map.jpg" alt="서울 지도 위에 구별 위험 신호 배지와 정비구역이 표시된 화면" width="1366" height="820">
+  </div>
+
+  <section>
+    <div class="kicker rv">할 수 있는 것</div>
+    <h2 class="rv">한 지도에서 보는 것</h2>
+    <p class="lead rv">서울시 · 국토교통부 · 금융감독원 공개 자료 기반</p>
+    <div class="cards">
+      <div class="card rv"><span class="n">37만</span><h3>내 빌라·단독주택</h3><p>주소·빌라 이름 검색 → 10년 안 정비구역 지정 확률, 서울 평균 대비 배율, 동네 노후도</p></div>
+      <div class="card rv"><span class="n">496곳</span><h3>진행 중인 구역</h3><p>현재 단계, 지난 단계 날짜, 착공·입주 예상 시기(범위)를 단계표로</p></div>
+      <div class="card rv"><span class="n">8개</span><h3>위험 신호등</h3><p>시공사 재무 · 계약 해지 이력 · 일반분양 여력 · 분쟁·공사비 기사 · 진행 속도</p></div>
+      <div class="card rv"><span class="n">1,591곳</span><h3>오래된 아파트</h3><p>25년 넘은 단지의 10년 안 재건축 지정 확률(모델), 용적률 여유, 종상향 여지</p></div>
+      <div class="card rv"><span class="n">2,776곳</span><h3>서울시 사업</h3><p>신속통합기획 · 모아타운 · 가로주택 · 도시재생 경계와 추진 단계(도시재생은 재개발 아님 표시)</p></div>
+      <div class="card rv"><span class="n">459개 동</span><h3>동네 요약</h3><p>확대하면 '지금 보는 동' 요약 — 노후 비율, 지정 확률 평균, 그 동의 구역·사업·아파트</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div class="txt">
+        <div class="kicker rv">쓰는 법</div>
+        <h2 class="rv">세 단계</h2>
+        <ol class="steps">
+          <li class="rv"><span><b>보기 선택</b><span>진행 구역 · 위험 신호 · 재건축 가능성 · 빌라 가능성 · 서울시 사업</span></span></li>
+          <li class="rv"><span><b>구 → 동 → 건물</b><span>멀리서는 구별, 확대하면 동별, 더 확대하면 건물 한 채씩</span></span></li>
+          <li class="rv"><span><b>관심 저장</b><span>단계 변경·새 기사를 '새 소식'으로 표시 · 이 기기에만 저장</span></span></li>
+        </ol>
+      </div>
+      <img class="shot rv" src="img/about/villa.jpg" alt="빌라 한 채를 눌렀을 때 10년 안 정비구역 지정 확률과 동네 노후도가 나온 화면" width="1366" height="820" loading="lazy">
+    </div>
+  </section>
+
+  <section>
+    <div class="two rev">
+      <div class="txt">
+        <div class="kicker rv">믿을 수 있나</div>
+        <h2 class="rv">과거 자료로 미래를 맞혀 본 검증</h2>
+        <p class="lead rv">2020년·2022년까지 자료로만 학습 → 그 뒤 실제 지정과 비교 · 두 시험 모두에서 나아진 변수만 채택</p>
+        <div class="stats">
+          <div class="stat rv"><div class="v">0.73~0.79</div><div class="l">아파트 모델 시간 밖 AUC(0.5 = 찍기, 1 = 완벽)</div></div>
+          <div class="stat rv"><div class="v">0.75~0.76</div><div class="l">빌라 모델 시간 밖 AUC (건물 나이만 쓰면 0.61~0.63)</div></div>
+          <div class="stat rv"><div class="v">3가지</div><div class="l">시험에서 걸러 낸 것: 미래 정보 누설, 공시가격, 뉴스 관심도</div></div>
+        </div>
+      </div>
+      <img class="shot rv" src="img/about/zone.jpg" alt="정비구역을 눌렀을 때 단계표와 위험 신호가 나온 화면" width="1366" height="820" loading="lazy">
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker rv">꼭 알아 두세요</div>
+    <h2 class="rv">이 지도의 한계</h2>
+    <div class="note rv">
+      <ul class="plain">
+        <li>확률 = <b>최근 3년 지정 속도가 이어진다는 가정</b>의 모델 추정 · 절대값보다 배율·순위로 비교</li>
+        <li>주민 동의율 · 안전진단 · 공모 일정 미반영</li>
+        <li>철거된 건물은 자료에 없음 · 정비구역 경계는 단순화한 선(경계 근처 오차 가능)</li>
+        <li>관계일 뿐 원인 아님 · <b>투자 판단 근거 아님</b> · 공식 내용은 서울시·자치구 고시 확인</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker rv">자료</div>
+    <h2 class="rv">어디서 가져왔나</h2>
+    <div class="src rv">
+      <p>서울 열린데이터광장: 정비사업 추진현황(OA-22856), 의제처리구역 위치정보(OA-20957, 공공누리 4유형), 용도지역(OA-21136), 도시계획사업 현황 서울플랜+(OA-22712)</p>
+      <p>국토교통부 건축HUB: 건축물대장 총괄표제부·표제부, 공동주택가격</p>
+      <p>서울시 정비사업 정보몽땅: 시공자·계약 해지 기록</p>
+      <p>금융감독원 OpenDART: 시공사 영업현금흐름·부채비율</p>
+      <p>카카오 로컬, 네이버 클라우드 Maps·Geocoding: 좌표와 배경 지도</p>
+      <p>뉴스: 구글 뉴스 RSS(제목·링크만), 한국언론진흥재단 빅카인즈(동별 기사 수 집계만, 시험 후 미채택)</p>
+    </div>
+    <p class="lead rv" style="margin-top:14px">계산 방법·검증 숫자 전부: 지도 '방법·출처' 탭</p>
+  </section>
+
+  <div class="cta rv">
+    <p>회원가입 없음 · 휴대폰 홈 화면 설치 지원</p>
+    <a class="btn" href="./">지도 열기</a>
+  </div>
+</main>
+<footer>비영리 개인 프로젝트 · 개인정보 서버 전송 없음(<a href="privacy.html">개인정보처리방침</a>) · 2026년 11월 자료 기준</footer>
+<script>
+(function () {
+  var els = document.querySelectorAll(".rv");
+  // 움직임 줄이기 설정, 오래된 브라우저, 인쇄·화면 캡처용(?static)이면 처음부터 다 보이게
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches || /static/.test(location.search)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
+  els.forEach(function (e) { io.observe(e); });
+  window.addEventListener("beforeprint", function () { els.forEach(function (e) { e.classList.add("in"); }); });
+})();
+</script>
+</body>
+</html>

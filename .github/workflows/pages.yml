@@ -1,0 +1,59 @@
+# site/ 폴더를 GitHub Pages로 배포한다. main에 올릴 때, 그리고 update-news가 새 기사를 받았을 때(그쪽에서 불러 씀) 실행.
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "scripts/make_pages.py"]
+  workflow_call: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    # 비공개 저장소에 올릴 때는 건너뜀(무료 계정은 비공개 저장소 Pages 불가). update-news에서 불릴 때는 그쪽이 이미 확인함
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      # 1시간마다 쌓는 기사(news-data 가지)가 있으면 main의 옛 news.js 대신 그것을 싣는다
+      - name: 최신 기사 넣기
+        run: |
+          if git ls-remote --exit-code --heads origin news-data >/dev/null; then
+            git fetch -q --depth=1 origin news-data
+            git show FETCH_HEAD:news.js > site/data/news.js
+          fi
+      - uses: actions/configure-pages@v5
+      # 공개용 설정: 저장소 변수(Settings → Secrets and variables → Actions → Variables)가 있으면 배포본의 site/data/config.js 에만 넣는다.
+      #   NAVER_MAP_KEY_ID  네이버 클라우드 Maps Client ID(이 사이트 주소로 제한) — 지도 바탕·주소 검색
+      #   CF_BEACON         Cloudflare Web Analytics 토큰(선택, 쿠키 없는 방문 통계)
+      - name: 공개 설정 넣기
+        env:
+          NAVER_MAP_KEY_ID: ${{ vars.NAVER_MAP_KEY_ID }}
+          CF_BEACON: ${{ vars.CF_BEACON }}
+        run: |
+          python3 -c "import json,os; c={k:v for k,v in {'naverKeyId':os.environ.get('NAVER_MAP_KEY_ID',''),'cfBeacon':os.environ.get('CF_BEACON','')}.items() if v}; open('site/data/config.js','w').write('window.REDEV_CONFIG = '+json.dumps(c)+';\n')"
+      # 검색·공유용 구역·단지 페이지와 사이트맵 (저장소에는 두지 않고 배포 때 생성)
+      - name: 구역·단지 페이지 만들기
+        run: python3 scripts/make_pages.py
+      # 오프라인 저장본 이름을 커밋 번호로 바꿔 코드가 바뀐 새 배포 때 옛 저장본이 지워지게
+      # (기사만 바뀐 1시간 배포는 커밋 번호가 같아 저장본을 그대로 둔다 — 기사는 서비스 워커가 늘 네트워크에서 먼저 받음)
+      - name: 오프라인 캐시 버전
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::7}/" site/sw.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
